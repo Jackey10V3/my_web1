@@ -1,0 +1,180 @@
+<!-- templates/blog_method/post_form.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}编辑文章{% else %}发布新文章{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if object %}✏️ 编辑文章{% else %}📝 发布新文章{% endif %}</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-4">
+        <!-- 左侧：标题 + 分类 + 内容 -->
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="{{ form.title.id_for_label }}" class="form-label">标题</label>
+                {{ form.title }}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.category.id_for_label }}" class="form-label">分类</label>
+                {{ form.category }}
+            </div>
+
+            <div class="mb-3">
+                <div class="mt-2 mb-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('imageUpload').click()">
+                        📷 插入图片
+                    </button>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                    <small class="text-muted ms-2">支持 JPG/PNG，自动插入到光标位置</small>
+                </div>
+                <label for="{{ form.content.id_for_label }}" class="form-label">内容（Markdown）</label>
+                {{ form.content }}
+            </div>
+
+            <!-- 可选：其他字段（如 is_published） -->
+            <div class="mb-3 form-check">
+                {{ form.is_published }}
+                <label for="{{ form.is_published.id_for_label }}" class="form-check-label">
+                    已发布
+                </label>
+            </div>
+        </div>
+
+        <!-- 右侧：实时预览 -->
+        <div class="col-md-6">
+            <div class="border rounded p-3 bg-light" style="min-height: 500px;">
+                <h5>实时预览</h5>
+                <hr>
+                <div id="preview" class="preview-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">保存文章</button>
+    {% if object %}
+        <a href="{% url 'blog_method:post_detail' object.pk %}" class="btn btn-secondary mt-3">取消</a>
+    {% endif %}
+</form>
+
+<style>
+#id_content {
+    width: 100%;
+    height: 450px;
+    font-family: monospace;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical;
+}
+.preview-content {
+    margin-top: 10px;
+    line-height: 1.6;
+    color: #333;
+}
+.preview-content h1, .preview-content h2, .preview-content h3 {
+    margin-bottom: 8px;
+    color: #007bff;
+}
+.preview-content ul, .preview-content ol {
+    margin-left: 20px;
+}
+.preview-content code {
+    background: #f4f4f4;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: monospace;
+}
+.preview-content pre {
+    background: #f8f8f8;
+    padding: 10px;
+    border-radius: 4px;
+    overflow-x: auto;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/lib/marked.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const textarea = document.getElementById('id_content');
+    const preview = document.getElementById('preview');
+    const imageUpload = document.getElementById('imageUpload');
+
+    if (!textarea || !preview || !imageUpload) {
+        console.error('❌ 缺少必要元素');
+        return;
+    }
+
+    function renderPreview() {
+        const markdownText = textarea.value || '';
+        // marked v4+ 使用 marked.parse
+        const html = typeof marked.parse === 'function'
+            ? marked.parse(markdownText)
+            : marked(markdownText);
+        preview.innerHTML = html;
+    }
+
+    function insertAtCursor(text) {
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const before = textarea.value.substring(0, start);
+        const after = textarea.value.substring(end, textarea.value.length);
+        textarea.value = before + text + after;
+        const newCursorPos = start + text.length;
+        textarea.setSelectionRange(newCursorPos, newCursorPos);
+        textarea.focus();
+        renderPreview();
+    }
+
+    imageUpload.addEventListener('change', async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            alert('请上传图片文件');
+            return;
+        }
+
+        const btn = this.previousElementSibling;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '上传中...';
+        btn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        try {
+            const response = await fetch("{% url 'blog_method:upload_image' %}", {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.url) {
+                const alt = prompt("请输入图片描述:", "示意图") || '图片';
+                const markdownImg = `![${alt}](${data.url})`;
+                insertAtCursor('\n\n' + markdownImg + '\n\n');
+            } else {
+                alert('上传失败：' + (data.error || '未知错误'));
+            }
+        } catch (err) {
+            alert('网络错误，请重试');
+            console.error(err);
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            this.value = '';
+        }
+    });
+
+    renderPreview();
+    textarea.addEventListener('input', renderPreview);
+});
+</script>
+{% endblock %}

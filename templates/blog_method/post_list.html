@@ -1,0 +1,52 @@
+<!-- templates/blog_method/post_list.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>我的文章</h2>
+
+<div class="post-list">
+    <div class="container-fluid">
+        {% for post in posts %}
+        <article class="card mb-4 shadow-sm border-0">
+            <div class="card-body">
+                <!-- 标题 -->
+                <h2 class="card-title h3 mb-2">
+                    <a href="{% url 'blog_method:post_detail' post.slug %}" class="text-decoration-none text-dark">
+                        {{ post.title }}
+                    </a>
+                </h2>
+
+                <!-- 元信息：时间 + 作者 + 分类 -->
+                <p class="text-muted small mb-3">
+                    <time>{{ post.created_at|date:"Y年m月d日" }}</time> ·
+                    {% if post.author.profile.avatar %}
+                        <img src="{{ post.author.profile.avatar.url }}" alt="头像" class="rounded-circle me-1" width="20" height="20">
+                    {% else %}
+                        <img src="{% static 'image/default-avatar.png' %}" alt="默认头像" class="rounded-circle me-1" width="20" height="20">
+                    {% endif %}
+                    {{ post.author.get_full_name|default:post.author.username }}
+                    {% if post.category %}
+                        · {{ post.category.name }}
+                    {% endif %}
+                </p>
+
+                <!-- 摘要：渲染 Markdown 后再截断（可选）或简单清理 -->
+                <p class="card-text mb-4">
+                    {{ post.content|striptags|truncatewords:30 }}
+                </p>
+
+                <!-- 阅读全文按钮 -->
+                <a href="{% url 'blog_method:post_detail' post.slug %}" class="btn btn-primary btn-sm px-4 py-2">
+                    阅读全文 →
+                </a>
+            </div>
+        </article>
+        {% empty %}
+        <p class="text-center text-muted">暂无博客文章。</p>
+        {% endfor %}
+    </div>
+</div>
+
+<a href="{% url 'blog_method:post_create' %}" class="btn btn-primary mt-3">✈ 写新文章</a>
+{% endblock %}

@@ -1,0 +1,82 @@
+<!-- blog/templates/blog/login.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}登录 - 风与信笺{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <!-- 蓝色顶部标题 -->
+                <div class="bg-primary py-3 px-4">
+                    <h4 class="text-white text-center mb-0">用户登录</h4>
+                </div>
+
+                <div class="card-body p-4">
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger rounded-3 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <!-- 用户名 -->
+                        <div class="mb-4">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-medium">
+                                <i class="bi bi-person-circle me-2 text-muted"></i>用户名
+                            </label>
+                            {{ form.username|add_class:"form-control form-control-lg"|attr:"placeholder:请输入用户名" }}
+                            {% if form.username.errors %}
+                                <div class="text-danger mt-1 small">{{ form.username.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- 密码 -->
+                        <div class="mb-4">
+                            <label for="{{ form.password.id_for_label }}" class="form-label fw-medium">
+                                <i class="bi bi-lock-fill me-2 text-muted"></i>密码
+                            </label>
+                            {{ form.password|add_class:"form-control form-control-lg"|attr:"placeholder:请输入密码" }}
+                            {% if form.password.errors %}
+                                <div class="text-danger mt-1 small">{{ form.password.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- 记住我 -->
+                        <div class="mb-4 form-check d-flex align-items-center">
+                            {{ form.remember_me|add_class:"form-check-input me-2" }}
+                            <label class="form-check-label text-muted small" for="{{ form.remember_me.id_for_label }}">
+                                记住我（2周内免登录）
+                            </label>
+                        </div>
+
+                        <!-- 登录按钮（蓝色） -->
+                        <button type="submit" class="btn btn-primary btn-lg w-100 py-2 rounded-3 shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>立即登录
+                        </button>
+                    </form>
+
+                    <!-- 注册链接 -->
+                    <div class="text-center mt-4 pt-2 border-top">
+                        <p class="text-muted mb-0">
+                            还没有账号？
+                            <a href="{% url 'blog:register' %}" class="text-primary fw-medium text-decoration-none">
+                                立即注册
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <div class="container mt-5" style="margin-top: 80px !important;">
+  <!-- 你的注册表单内容 -->
+    </div>
+{% endblock %}

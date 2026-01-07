@@ -1,0 +1,12 @@
+<!-- templates/blog/upload_avatar.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>上传头像</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">上传</button>
+    <a href="{% url 'blog_method:post_list' %}" class="btn btn-secondary">返回</a>
+</form>
+{% endblock %}

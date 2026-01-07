@@ -1,0 +1,144 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}风与信笺{% endblock %}</title>
+
+    <!-- 静态资源 -->
+    <link rel="stylesheet" href="{% static 'bootstrap5/bootstrap.min.css' %}">
+    <script src="{% static 'bootstrap5/bootstrap.bundle.min.js' %}" defer></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <style>
+        body {
+            padding-top: 60px; /* 根据你的 header 高度调整 */
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+
+    <!-- 全局 JS（保留在 head 中，因为它用了 DOMContentLoaded） -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const dropdown = document.querySelector('.dropdown.text-end');
+            if (!dropdown) return;
+
+            const toggle = dropdown.querySelector('a');
+            const menu = dropdown.querySelector('.dropdown-menu');
+            let hideTimer;
+
+            function showMenu() {
+                clearTimeout(hideTimer);
+                dropdown.classList.add('show');
+                toggle.setAttribute('aria-expanded', 'true');
+            }
+
+            function hideMenu() {
+                hideTimer = setTimeout(() => {
+                    dropdown.classList.remove('show');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }, 200);
+            }
+
+            dropdown.addEventListener('mouseenter', showMenu);
+            dropdown.addEventListener('mouseleave', hideMenu);
+        });
+    </script>
+</head>
+<body>
+    <!-- 固定头部 -->
+    <header class="header-sticky">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
+                <!-- Logo -->
+                <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 link-body-emphasis text-decoration-none navbar-logo">
+                    <img src="{% static 'image/logo1.png' %}" alt="风与信笺" height="40">
+                </a>
+
+                <!-- Nav Links -->
+                <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
+                    <li><a href="/" class="nav-link px-2 {% if request.resolver_match.url_name == 'index' %}link-secondary{% endif %}">首页</a></li>
+                    <li><a href="{% url "blog_method:post_create" %}" class="nav-link px-2 ">发布博客</a></li>
+                    <li><a href="#" class="nav-link px-2">待定</a></li>
+                    <li><a href="#" class="nav-link px-2">待定</a></li>
+                </ul>
+
+                <!-- Search -->
+                <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search">
+                    <input type="search" class="form-control" placeholder="搜索..." aria-label="Search">
+                </form>
+
+                <!-- User Dropdown -->
+                <div class="dropdown text-end">
+                    <a href="#" class="d-block link-body-emphasis text-decoration-none" aria-expanded="false">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="头像" class="rounded-circle" width="20" height="20">
+                        {% else %}
+                            <img src="{% static 'image/default-avatar.png' %}" alt="默认头像" class="rounded-circle" width="20" height="20">
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu text-small shadow-sm">
+                        {% if user.is_authenticated %}
+                            <li>
+                                <a class="dropdown-item" href="{% url 'blog:profile' %}">
+                                    <i class="bi bi-person me-2"></i>个人中心
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url "blog_method:post_list" %}">
+                                    <i class="bi bi-pencil-square me-2"></i>文章管理
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <form method="post" action="{% url 'blog:logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>退出登录
+                                </button>
+                            </form>
+                        {% else %}
+                            <li>
+                                <a class="dropdown-item" href="{% url 'blog:login' %}">登录</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'blog:register' %}">注册</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体布局 -->
+    {% block main_layout %}
+        <main class="container mt-4">
+            {% block content %}{% endblock %}
+        </main>
+    {% endblock %}
+
+    <!-- Footer -->
+    <footer class="py-3 mt-5 bg-light text-center">
+        <div class="container">
+            <span class="text-muted">© 2026 by 梁海滨</span>
+        </div>
+    </footer>
+
+    <!-- ✅ 关键：把 extra_js block 放在这里！在 </body> 之前 -->
+    {% block extra_js %}{% endblock %}
+    <!-- 模态框：放在 body 最底部 -->
+    <div id="fullPostModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:10000; overflow-y:auto;">
+      <div style="background:white; margin:40px auto; width:90%; max-width:800px; padding:20px; border-radius:8px;">
+        <h2 id="modalPostTitle"></h2>
+        <div id="modalPostContent" class="mt-3"></div>
+        <button onclick="document.getElementById('fullPostModal').style.display='none'"
+                style="margin-top:16px; padding:6px 12px; background:#007bff; color:white; border:none; border-radius:4px;">
+          关闭
+        </button>
+      </div>
+    </div>
+</body>
+</html>

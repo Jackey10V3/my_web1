@@ -1,0 +1,32 @@
+<!-- templates/partials/sidebar.html -->
+<div class="p-3">
+  <h5 class="mb-4 text-center text-dark">分类</h5>
+  <ul class="list-unstyled">
+    <!-- 全部文章 -->
+    <li class="mb-2">
+      <a href="{% url 'blog:' %}"
+         class="text-decoration-none d-flex align-items-center gap-2 text-dark hover-link">
+        <span class="material-icons-outlined text-muted">view_list</span> 全部
+      </a>
+    </li>
+
+    <!-- 动态分类 -->
+    {% for category in categories %}
+    <li class="mb-2">
+      <a href="{% url 'blog:' %}?category={{ category.slug }}"
+         class="text-decoration-none d-flex align-items-center gap-2 text-dark hover-link">
+        <span class="material-icons-outlined text-muted">
+          {% if category.name == "Django" %}code
+          {% elif category.name == "FastAPI" %}api
+          {% elif category.name == "Agent" %}settings
+          {% elif category.name == "Python" %}language
+          {% elif category.name == "前端开发" %}web
+          {% else %}book
+          {% endif %}
+        </span>
+        {{ category.name }}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>

@@ -1,0 +1,48 @@
+<!-- templates/blog_method/post_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+    <!-- 代码高亮样式 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+{% endblock %}
+
+{% block content %}
+<h1>{{ post.title }}</h1>
+
+<!-- 文章元信息：作者、时间、分类 -->
+<div class="text-muted mb-4">
+    <small>
+        作者：{{ post.author.get_full_name|default:post.author.username }} |
+        {% if post.author.profile.avatar %}
+            <img src="{{ post.author.profile.avatar.url }}" alt="头像" class="rounded-circle me-1" width="20" height="20">
+        {% else %}
+            <img src="{% static 'image/default-avatar.png' %}" alt="默认头像" class="rounded-circle me-1" width="20" height="20">
+        {% endif %}
+        发布于：{{ post.created_at|date:"Y-m-d H:i" }} |
+        分类：{{ post.category.name|default:"未分类" }}
+    </small>
+</div>
+
+<!-- 文章正文（Markdown 渲染） -->
+<div class="post-content">
+    {{ post.get_html_content|safe }}
+</div>
+
+<hr>
+
+<a href="{% url 'blog_method:post_list' %}" class="btn btn-secondary">← 返回列表</a>
+
+<!-- 可选：编辑按钮（仅作者可见） -->
+{% if user == post.author %}
+    <a href="{% url 'blog_method:post_edit' post.pk %}" class="btn btn-outline-primary">✏️ 编辑</a>{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+    <!-- 代码高亮脚本 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            hljs.highlightAll();
+        });
+    </script>
+{% endblock %}
